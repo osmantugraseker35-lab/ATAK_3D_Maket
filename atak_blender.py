@@ -89,6 +89,29 @@ sc.render.image_settings.color_mode = 'RGB'
 camo = bpy.data.objects.new("Kamera", bpy.data.cameras.new("Kamera")); sc.collection.objects.link(camo); sc.camera = camo
 camo.data.clip_start, camo.data.clip_end = 0.5, 20000
 
+# tekerleklerin degdigi duzlemde zemin (yatay karelerde ince kesit, egiklerde duzlem)
+bpy.context.view_layer.update()
+_uc = [o.matrix_world @ v.co for o in UCAK for v in o.data.vertices]
+TABAN_Z = min(p.z for p in _uc)
+MX, MY = (sum((min(p[i] for p in _uc), max(p[i] for p in _uc))) / 2 for i in (0, 1))
+bpy.ops.mesh.primitive_plane_add(size=1, location=(MX, MY, TABAN_Z))
+ZEMIN = bpy.context.active_object
+ZEMIN.name = "zemin"; ZEMIN.scale = (1600, 1600, 1)
+ZEMIN.data.materials.append(mat("zemin", (0.42, 0.44, 0.47), 0.0, 0.9))
+bpy.ops.mesh.primitive_cube_add(size=1, location=(MX, MY, TABAN_Z - 2))
+KESIT = bpy.context.active_object
+KESIT.name = "zemin_kesit"
+KESIT.data.materials.append(ZEMIN.data.materials[0])
+ZEMIN.hide_render = KESIT.hide_render = True
+for o in bpy.data.objects:
+    if o.type == 'LIGHT': o.data.shadow_maximum_resolution = 0.1; o.data.use_shadow_jitter = True
+
+def zemin_ac(d):
+    if abs(d.z) > .9: return
+    if abs(d.z) > .01: ZEMIN.hide_render = False; return
+    KESIT.scale = (1, 1600, 4) if abs(d.x) > abs(d.y) else (1600, 1, 4)
+    KESIT.hide_render = False
+
 def shot(fname, yon, objs, res=(1600, 1000), ortho=False, pay=1.06, ust=(0, 0, 1)):
     """yon: kameranin durdugu dogrultu; objs'un tamami kadraja sigar"""
     for o in list(bpy.data.objects):
@@ -112,6 +135,7 @@ def shot(fname, yon, objs, res=(1600, 1000), ortho=False, pay=1.06, ust=(0, 0, 1
         dist = max(max(abs((p - c).dot(r)) / th, abs((p - c).dot(u)) / tv) * pay + (p - c).dot(d) for p in pts)
     camo.location = c + d * dist
     camo.rotation_euler = Matrix((r, u, d)).transposed().to_euler()
+    if objs is UCAK: zemin_ac(d)
     sc.render.filepath = os.path.join(OUT, fname); bpy.ops.render.render(write_still=True)
 
 shot("render_34_on.png", (1, 0.75, 0.38), UCAK)
@@ -133,6 +157,7 @@ def yakin(fname, yon, merkez, gen):
     camo.data.type = 'ORTHO'; camo.data.ortho_scale = gen
     camo.location = Vector(merkez) + d * 800
     camo.rotation_euler = Matrix((r, u, d)).transposed().to_euler()
+    zemin_ac(d)
     sc.render.filepath = os.path.join(OUT, fname); bpy.ops.render.render(write_still=True)
 
 yakin("render_yakin_burun.png", (0.7, 1, 0.3), (-28.0, 4.0, 23.0), 68)
@@ -173,6 +198,8 @@ bg.inputs["Color"].default_value = (0.85, 0.86, 0.88, 1)
 satir = (n + kol - 1) // kol
 shot("render_montaj.png", (0, -1, 0), KES, res=(1500, 500 * satir), ortho=True, pay=1.05)
 for o in KES: bpy.data.objects.remove(o)
+bpy.data.objects.remove(ZEMIN)
+bpy.data.objects.remove(KESIT)
 for o in ALL: o.hide_render = False
 for scr in bpy.data.screens:
     for area in scr.areas:

@@ -234,7 +234,9 @@ def motor_oyuk(k, ek=0.0):
 
 
 MOTOR_OYUK = motor_oyuk(1) + motor_oyuk(-1)
-MOTOR_KARA = motor_oyuk(1, .3) + motor_oyuk(-1, .3)
+# agiz fotograftaki gibi butunuyle koyu: ortadaki gobek de boyanir
+MOTOR_KARA = (motor_oyuk(1, .3) + motor_oyuk(-1, .3)
+              + union([cub((4.9, k*MY, MZ), (5.6, k*MY, MZ), .16*S, 40) for k in (1, -1)]))
 AGIZ_DUDAK = union([cub((5.02, k*MY, MZ), (5.34, k*MY, MZ), .43*S + .1, 40) - cub((4.9, k*MY, MZ), (5.5, k*MY, MZ), .28*S, 40)
                     for k in (1, -1)])
 EGZOZ_BOYA = union([kutu(7.02, 8.6, k*.40, k*1.35, MZ - .34, MZ + .34) for k in (1, -1)])
@@ -252,19 +254,26 @@ def panjur(k):
 
 
 # ------------------------------------------------------------ burun: kamera tareti
-TS, TZ, TR = .39, 1.76, .39
-ON = .11                                      # duz on kapak
-TARET = ball(P(TS, 0, TZ), TR*S, 72) ^ kutu(ON, 1.2, -.355, .355, 0, 3)
+TS, TZ, TR = .39, 1.72, .33
+ON = .15                                      # duz on kapak
+TARET = ball(P(TS, 0, TZ), TR*S, 72) ^ kutu(ON, 1.2, -.30, .30, 0, 3)
 # yuvarlak yuva: kure buna oturur
-TARET = TARET + cyl(P(TS + .02, 0, 1.28), P(TS + .02, 0, 1.52), .25*S, .31*S, 56)
-TARET = TARET + hull(cyl(P(TS + .08, 0, 1.30), P(TS + .08, 0, 1.55), .24*S, .28*S, 48),
+TARET = TARET + cyl(P(TS + .02, 0, 1.28), P(TS + .02, 0, 1.52), .22*S, .27*S, 56)
+TARET = TARET + hull(cyl(P(TS + .08, 0, 1.30), P(TS + .08, 0, 1.55), .21*S, .25*S, 48),
                      kutu(.85, 1.10, -.22, .22, 1.30, 1.55))
-cam_on = lambda r, z, d: cub((ON - .1, 0, z), (ON + d, 0, z), r*S, 48)
-TARET_OYUK = cam_on(.22, TZ - .01, .045) - (cam_on(.22, TZ - .01, .06) - cam_on(.19, TZ - .01, .07))
+# on yuz pencereleri (y, z, r): altta buyuk, ustte iki kucuk
+PENCERE = ((0.0, TZ - .08, .11), (-.09, TZ + .11, .055), (.098, TZ + .11, .05))
+
+
+def pencere(ek, d):
+    return union([cub((ON - .1, y, z), (ON + d, y, z), (r + ek)*S, 48) for y, z, r in PENCERE])
+
+
+TARET_OYUK = pencere(0, .045)
 # yan yuzlerde yuvarlak kapak izi
 for k in (1, -1):
-    TARET_OYUK = TARET_OYUK + (cub((TS + .03, k*.33, TZ), (TS + .03, k*.5, TZ), .21*S, 48)
-                               - cub((TS + .03, k*.3, TZ), (TS + .03, k*.55, TZ), .21*S - .45, 48))
+    TARET_OYUK = TARET_OYUK + (cub((TS + .03, k*.28, TZ), (TS + .03, k*.45, TZ), .18*S, 48)
+                               - cub((TS + .03, k*.25, TZ), (TS + .03, k*.5, TZ), .18*S - .45, 48))
 # boyun: taret altinda govde burnu
 BOYUN = hull(kutu(.22, .9, -.20, .20, 1.22, 1.36), kutu(.50, 1.2, -.27, .27, 1.02, 1.40))
 
@@ -682,7 +691,7 @@ bay_zemin, bay_ay = bayrak()
 cam_m = union([c for _, c in CAMLAR])
 cer_arka = union(CERCEVE_ARKA) ^ ARKA_K
 cer_on = union(CERCEVE_ON) ^ KOKPIT
-goz = cub((-.1, 0, TZ - .01), (.2, 0, TZ - .01), .23*S, 48)
+goz = pencere(.01, .06)
 silah_m = TOP + (kutu(-1.2, 1.1, -.25, .25, .30, .93)) + OLUK
 silah_m = silah_m + union([kutu(s - .03, s + .16, -.07, .07, .50, z) for s, z in ((8.55, .80), (9.9, .88), (11.3, .93))])
 antenler_m = ANT - GOV
@@ -690,7 +699,7 @@ egzoz_m = EGZOZ_BOYA
 lastik = lambda s, z, r, y0, y1: cub((s, y0, z), (s, y1, z), r*S + .2, 48) - cub((s, y0 - .5, z), (s, y1 + .5, z), r*S*.56)
 tk_lastik = lastik(TKS, TKZ, TKR, -.12, .12)
 
-govde_boya = [(SIYAH, MOTOR_KARA), (SIYAH, goz), (SIYAH, silah_m), (SIYAH, antenler_m), (SIYAH, tk_lastik),
+govde_boya = [(SIYAH, MOTOR_KARA), (CAM, goz), (SIYAH, silah_m), (SIYAH, antenler_m), (SIYAH, tk_lastik),
               (SIYAH, SILECEK), (CAM, cam_m), (YESIL, KANAL), (KOYU, cer_arka), (YESIL, cer_on), (KOYU, AGIZ_DUDAK), (KOYU, egzoz_m),
               (SIYAH, MIL_PIMI + MIL)]
 # isaretler yalniz dis yuzeyde 0.45 mm
