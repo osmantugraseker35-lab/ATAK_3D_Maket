@@ -605,9 +605,10 @@ for k, ad, hedef, t, gen in ((1, KSOL, SOL, 1.7, 6.0), (-1, KSAG, SAG, 2.1, 5.0)
     merkez = X(TE) + gen/2                     # dil arka yuzden baslar: baskida tablaya oturur
     G.append(Gecme(f"kanatcik {'sol' if k > 0 else 'sag'}", (merkez, k*KY, 1.655*S), (0, -k, 0), (1, 0, 0),
                    dikdortgen(gen, t), 4.0, [ad], [hedef], kok=0.8, uc=0.3))
-for k, hedef, sc, boyu in ((1, SOL, 11.64, 3.4), (-1, SAG, 11.98, 4.0)):
+# sol dil dar ve kalin, sag dil genis ve ince, birer kosesi kirik: ters yuvaya ya da bas asagi girmez
+for k, hedef, sc, boyu, kal, pah in ((1, SOL, 11.64, 3.4, HT, .7), (-1, SAG, 11.98, 4.0, .9, .7)):
     G.append(Gecme(f"yatay kuyruk {'sol' if k > 0 else 'sag'}", (X(sc), k*.16*S, HZ*S), (0, -k, 0), (1, 0, 0),
-                   dikdortgen(boyu, HT), 1.35, [YATAY], [hedef], kok=1.4, uc=0.2))
+                   dikdortgen(boyu, kal, pah), 1.35, [YATAY], [hedef], kok=1.4, uc=0.2))
 for k, hedef, p1, sira in ((1, SOL, dikdortgen(2.6, 3.2, .9), "sol"), (-1, SAG, dikdortgen(3.2, 2.6, .9), "sag")):
     G.append(Gecme(f"takim dikmesi {sira}", (X(4.02), k*PIM_UC, 1.17*S), (0, -k, 0), (1, 0, 0), p1, 3.2,
                    [TAKIM], [hedef], kok=0.3, uc=0.3))

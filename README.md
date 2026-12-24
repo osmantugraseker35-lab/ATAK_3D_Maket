@@ -60,7 +60,7 @@ Pim ve dillerin yanlarında 0,13 mm boşluk vardır. Sıkı gelirse hafifçe zı
 | ön kama | 3,4 x 3,4, tek köşe pahlı | her yarıda 2,4 |
 | arka kama | 2,6 x 4,6, tek köşe pahlı | her yarıda 2,4 |
 | kanatçık dili | sol 6,0 x 1,7, sağ 5,0 x 2,1 | 4,0 |
-| yatay kuyruk dili | sol 3,4 x 1,3 (önde), sağ 4,0 x 1,3 (arkada) | 1,35 |
+| yatay kuyruk dili | sol 3,4 x 1,3 (önde), sağ 4,0 x 0,9 (arkada) | 1,35 |
 | takım dikmesi | sol 2,6 x 3,2, sağ 3,2 x 2,6 | 3,2 |
 | takım kolu | D, 1,65 x 1,9 | 3,0 |
 | ana rotor mili | yuvarlak 3,2, delik 3,52 | 3,0 |
