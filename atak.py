@@ -293,7 +293,7 @@ TOP = TOP + (yan_prizma([(.80, .55), (1.02, .55), (1.02, 1.02), (.80, 1.02)], -.
 OLUK_YOLU = [(1.75, .64, 1.17, 1.37), (1.35, .57, 1.12, 1.33), (1.05, .46, 1.05, 1.27), (.86, .37, .92, 1.17),
              (.74, .30, .76, 1.02), (.70, .26, .62, .88)]
 OLUK = serit_yolu(OLUK_YOLU, .03)
-for a, b in zip(OLUK_YOLU, OLUK_YOLU[1:]):
+for a, b in zip(OLUK_YOLU, OLUK_YOLU[1:-1]):     # son parca kisa, kaburgasi 0.14 mm kalirdi
     a, b = np.array(a), np.array(b)
     for f in (.2, .7):
         d = (b - a)*.13
@@ -533,11 +533,11 @@ def kanatcik(k):
     m = m - cub((4.55, k*1.72, 1.62), (4.68, k*1.72, 1.62), .06*S)
     # ic istasyon: roket podu
     y, z = k*1.06, 1.24
-    pod = cub((4.30, y, z), (TE, y, z), .215*S, 48) + cub((4.22, y, z), (4.31, y, z), .19*S, 48)
-    delikler = [(0, 0)] + [(.075*np.cos(a), .075*np.sin(a)) for a in np.radians(range(0, 360, 60))] \
-               + [(.147*np.cos(a), .147*np.sin(a)) for a in np.radians(range(0, 360, 30))]
+    pod = cub((4.30, y, z), (TE, y, z), .215*S, 48) + cub((4.22, y, z), (4.31, y, z), .196*S, 48)
+    delikler = [(0, 0)] + [(.0725*np.cos(a), .0725*np.sin(a)) for a in np.radians(range(0, 360, 60))] \
+               + [(.1445*np.cos(a), .1445*np.sin(a)) for a in np.radians(range(0, 360, 30))]
     for dy, dz in delikler:
-        pod = pod - cub((4.1, y + dy, z + dz), (4.34, y + dy, z + dz), .42, 12)
+        pod = pod - cub((4.1, y + dy, z + dz), (4.34, y + dy, z + dz), .30, 12)   # ara duvar 0.4 mm
     pod = pod - (cub((4.55, y, z), (4.60, y, z), .25*S) - cub((4.5, y, z), (4.65, y, z), .215*S - .3))
     for s in (4.55, 5.25):                                     # pod bantlari
         pod = pod - (cub((s, y, z), (s + .05, y, z), .25*S) - cub((s - .1, y, z), (s + .2, y, z), .215*S - .3))
